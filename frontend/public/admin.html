@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Competition Admin Dashboard</title>
+
+    <style>
+:root{
+  --bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#718096;--line:#e6eaf1;
+  --primary:#5b5ce2;--green:#10b981;--blue:#3b82f6;--danger:#ef4444;
+  --shadow:0 14px 40px rgba(20,30,55,.08)
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text)}
+body{background:radial-gradient(circle at 0 0,#e9eaff 0,transparent 30%),radial-gradient(circle at 100% 10%,#e7fff5 0,transparent 25%),var(--bg)}
+button,input,select{font:inherit}button,a{transition:.18s ease}body.modal-open{overflow:hidden}
+
+.header{height:72px;position:sticky;top:0;z-index:100;padding:0 28px;display:flex;align-items:center;justify-content:space-between;color:#fff;background:rgba(10,16,29,.96);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.08)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}.brand-icon{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#7779ff,#4f46e5);box-shadow:0 9px 25px #4f46e544}.brand-title{font-weight:800;font-size:17px}.brand-subtitle{font-size:11px;color:#aab5c7;margin-top:2px}
+.top-actions{display:flex;align-items:center;gap:10px}.live{font-size:12px;font-weight:800;color:#b8f6d7;background:#10b98118;border:1px solid #10b98130;padding:8px 11px;border-radius:999px}.live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#10b981;margin-right:6px}.logout{border:0;border-radius:10px;background:#ef44441c;color:#fff;padding:9px 14px;font-weight:800;cursor:pointer}.logout:hover{background:#ef4444}
+
+.layout{display:flex;min-height:calc(100vh - 72px)}.sidebar{width:220px;flex:0 0 220px;padding:25px 15px;background:#ffffffcc;border-right:1px solid var(--line)}.side-label{font-size:10px;letter-spacing:1.2px;color:#9aa3b2;font-weight:900;padding:0 12px 10px}.side-link{width:100%;border:0;border-radius:11px;padding:12px 14px;text-align:left;background:#eef0ff;color:#4f46e5;font-weight:800;cursor:pointer}.side-info{margin-top:22px;padding:13px;border:1px solid var(--line);border-radius:13px;background:#fff;display:flex;align-items:center}.side-info strong{display:block;font-size:11px}.side-info small{display:block;color:#8b95a4;font-size:10px}.check{display:inline-grid;place-items:center;width:28px;height:28px;flex:0 0 28px;border-radius:8px;background:#ecfdf5;color:#059669;margin-right:8px}
+
+.main{width:100%;max-width:1550px;margin:0 auto;padding:30px;min-width:0}.welcome{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:21px}.eyebrow{font-size:10px;letter-spacing:1.4px;color:var(--primary);font-weight:900}.welcome h1{margin:4px 0 0;font-size:29px;letter-spacing:-.7px}.welcome p{margin:7px 0 0;color:var(--muted);font-size:13px}.refresh{border:0;border-radius:10px;background:#111827;color:#fff;padding:10px 15px;font-weight:800;cursor:pointer;white-space:nowrap}.refresh:hover{background:#293449}
+
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}.card{min-width:0;display:flex;align-items:center;gap:13px;padding:19px;border:1px solid var(--line);border-radius:17px;background:#fff;box-shadow:var(--shadow)}.stat-icon{width:43px;height:43px;flex:0 0 43px;border-radius:12px;display:grid;place-items:center;font-weight:900}.purple .stat-icon{background:#eeefff;color:#5556d9}.green .stat-icon{background:#eafbf4;color:#059669}.blue .stat-icon{background:#eaf3ff;color:#2563eb}.stat-label{font-size:10px;color:#8b95a4;text-transform:uppercase;letter-spacing:.5px;font-weight:900}.stat-value{font-size:29px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stat-value.small{font-size:17px}
+
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;min-width:0}.panel-head{padding:20px 21px 13px}.panel-head h2{margin:0;font-size:20px}.panel-head p{margin:5px 0 0;color:#8b95a4;font-size:12px}
+.toolbar{display:grid;grid-template-columns:minmax(220px,1fr) 160px 160px auto;gap:9px;padding:0 21px 17px}.search{min-width:0;display:flex;align-items:center;gap:8px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:#fafbfe}.search span{font-size:20px;color:#8b95a4}.search input{width:100%;min-width:0;border:0;outline:0;background:transparent;padding:10px 0;font-size:13px}.toolbar select,.clear{width:100%;border:1px solid var(--line);border-radius:10px;background:#fafbfe;color:#4b5563;padding:9px 11px;outline:0}.clear{cursor:pointer;background:#fff;font-weight:700}
+.table-wrap{overflow-x:auto;overflow-y:hidden;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}table{width:100%;min-width:1120px;border-collapse:collapse}th,td{padding:13px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{background:#fafbfe;color:#7b8494;font-size:10px;text-transform:uppercase;letter-spacing:.75px;white-space:nowrap}tbody tr:hover{background:#fbfcff}
+.num{color:#a0a8b5;font-size:12px;font-weight:800}.student{display:flex;align-items:center;gap:10px;min-width:180px}.avatar{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:900;background:linear-gradient(135deg,#6366f1,#8b5cf6)}.student strong{display:block;font-size:13px}.student small{display:block;color:#9aa3b2;font-size:10px;margin-top:3px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.academic{display:flex;flex-direction:column;gap:5px;align-items:flex-start}.badge{padding:5px 8px;border-radius:7px;font-size:10px;font-weight:900;white-space:nowrap}.branch{background:#eef2ff;color:#4f46e5}.year{background:#ecfdf5;color:#047857}.email{font-size:12px;color:#64748b;max-width:190px}.project{font-size:12px;font-weight:800;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prompt{font-size:10px;color:#9aa3b2;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.date{font-size:11px;color:#7d8796;white-space:nowrap}.actions{display:flex;gap:5px;flex-wrap:wrap}.action{border:0;text-decoration:none;cursor:pointer;padding:8px 9px;border-radius:8px;font-size:10px;font-weight:900;white-space:nowrap}.download{background:#eafaf1;color:#047857}.code{background:#eef2ff;color:#4338ca}.details{background:#f1f5f9;color:#475569}.action:hover{transform:translateY(-1px)}
+
+.loading,.empty,.error{text-align:center;padding:42px;color:#7d8796}.spinner{width:27px;height:27px;border:3px solid #e7eaf2;border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 10px}@keyframes spin{to{transform:rotate(360deg)}}.empty-icon,.error-icon{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;margin:0 auto 10px;font-weight:900}.empty-icon{background:#f1f5f9;color:#94a3b8}.error-icon{background:#fef2f2;color:#dc2626}
+
+.modal{display:none;position:fixed;inset:0;z-index:1000;background:#020617cc;backdrop-filter:blur(7px);padding:17px}.modal-content{width:100%;height:100%;max-width:1500px;margin:auto;background:#07101c;color:#dbeafe;border:1px solid #27354b;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}.modal-header{padding:14px 17px;background:#111c2f;border-bottom:1px solid #27354b;display:flex;justify-content:space-between;align-items:center;gap:10px}.kicker{font-size:9px;letter-spacing:1.2px;color:#8190a7;font-weight:900}.modal-header strong{font-size:15px}.close{border:0;background:#ef4444;color:#fff;padding:8px 12px;border-radius:8px;font-weight:800;cursor:pointer}.code-area{display:grid;grid-template-columns:280px minmax(0,1fr);flex:1;min-height:0}.file-list{overflow:auto;padding:9px;border-right:1px solid #27354b}.file-item{padding:10px;border-radius:8px;color:#afbbcf;font-size:12px;cursor:pointer;word-break:break-all;margin-bottom:3px}.file-item:hover{background:#172238;color:#fff}.file-item.active{background:#5146e5;color:#fff}.code-container{overflow:auto;background:#050b14}pre{margin:0;padding:21px;min-height:100%;font:13px/1.7 Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-word;color:#dbeafe}
+
+.details-modal{display:none;position:fixed;inset:0;z-index:1100;background:#02061799;backdrop-filter:blur(7px);align-items:center;justify-content:center;padding:20px}.details-card{width:min(680px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#fff;border-radius:19px;box-shadow:0 30px 90px #0003}.details-head{padding:21px;display:flex;justify-content:space-between;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#f7f7ff,#fff)}.details-head h2{margin:3px 0 0;font-size:22px}.close-light{border:0;background:#f1f5f9;color:#475569;width:34px;height:34px;border-radius:9px;cursor:pointer}.details-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:19px}.detail{border:1px solid var(--line);border-radius:11px;padding:11px;background:#fbfcff}.detail.full{grid-column:1/-1}.detail span{display:block;color:#8b95a4;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}.detail strong{font-size:12px;word-break:break-word}.detail p{margin:0;font-size:12px;color:#5e697a;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.detail-actions{display:flex;justify-content:flex-end;gap:8px;padding:0 19px 19px}.primary,.secondary{border:0;border-radius:10px;padding:10px 14px;text-decoration:none;font-size:12px;font-weight:900;cursor:pointer}.primary{color:#fff;background:linear-gradient(135deg,#5b5ce2,#4f46e5)}.secondary{background:#f1f5f9;color:#475569}
+
+@media(max-width:1100px){
+  .sidebar{width:185px;flex-basis:185px}.main{padding:24px}.stats{gap:12px}.toolbar{grid-template-columns:minmax(180px,1fr) 140px 140px auto}
+}
+@media(max-width:850px){
+  .sidebar{display:none}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat-card{padding:14px}.stat-label{font-size:9px}.stat-value{font-size:25px}.stat-value.small{font-size:14px}.main{padding:20px 16px}
+  .toolbar{grid-template-columns:1fr 1fr}.search{grid-column:1/-1}.clear{width:auto}
+}
+@media(max-width:600px){
+  .header{height:64px;padding:0 12px}.brand-icon{width:38px;height:38px;flex-basis:38px}.brand-title{font-size:14px}.brand-subtitle{font-size:9px}.live{display:none}.logout{padding:8px 10px;font-size:11px}
+  .main{padding:16px 10px}.welcome{flex-direction:column;align-items:stretch;margin-bottom:17px}.welcome h1{font-size:23px}.welcome p{font-size:12px}.refresh{width:100%}
+  .stats{grid-template-columns:1fr;gap:10px}.card{padding:15px}.stat-icon{width:39px;height:39px;flex-basis:39px}.stat-value{font-size:25px}
+  .panel{border-radius:14px}.panel-head{padding:16px 13px 11px}.panel-head h2{font-size:17px}.toolbar{display:grid;grid-template-columns:1fr 1fr;padding:0 13px 13px;gap:7px}.search{grid-column:1/-1}.toolbar select{min-width:0}.clear{grid-column:1/-1;width:100%;padding:10px}
+  .table-wrap{border-top:1px solid var(--line)}table{min-width:1000px}th,td{padding:11px 10px}
+  .modal{padding:6px}.modal-header{padding:11px}.modal-header strong{font-size:12px}.code-area{grid-template-columns:145px minmax(0,1fr)}pre{padding:14px;font-size:11px}
+  .details-modal{padding:10px}.details-card{max-height:calc(100vh - 20px);border-radius:15px}.details-head{padding:16px}.details-head h2{font-size:19px}.details-grid{grid-template-columns:1fr;padding:13px}.detail.full{grid-column:auto}.detail-actions{padding:0 13px 13px;flex-direction:column}.primary,.secondary{text-align:center;width:100%}
+}
+@media(max-width:360px){
+  .brand-subtitle{display:none}.logout{padding:7px 8px}.main{padding:12px 7px}.toolbar{grid-template-columns:1fr}.search{grid-column:auto}.clear{grid-column:auto}.modal-header .close{padding:7px 9px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="brand">
+    <div class="brand-icon">🎓</div>
+    <div><div class="brand-title">Competition Admin</div><div class="brand-subtitle">Student Project Management</div></div>
+  </div>
+  <div class="top-actions">
+    <div class="live"><i></i>System Online</div>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="side-label">ADMIN PANEL</div>
+    <button class="side-link">▦ &nbsp; Dashboard</button>
+    <div class="side-info"><span class="check">✓</span><div><strong>Secure Session</strong><small>Admin access active</small></div></div>
+  </aside>
+
+  <main class="main">
+    <section class="welcome">
+      <div><div class="eyebrow">OVERVIEW</div><h1>Submission Dashboard</h1><p>Review, manage and download student competition projects.</p></div>
+      <button class="refresh" onclick="loadSubmissions()">↻ &nbsp;Refresh</button>
+    </section>
+
+    <section class="stats">
+      <div class="card purple"><div class="stat-icon">◉</div><div><div class="stat-label">Total Submissions</div><div class="stat-value" id="total">0</div></div></div>
+      <div class="card green"><div class="stat-icon">✓</div><div><div class="stat-label">Server Status</div><div class="stat-value small">Online</div></div></div>
+      <div class="card blue"><div class="stat-icon">↓</div><div><div class="stat-label">Download Format</div><div class="stat-value small">Student Details</div></div></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Project Submissions</h2><p id="resultInfo">Loading submissions...</p></div>
+      <div class="toolbar">
+        <div class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search student, email or project..."></div>
+        <select id="branchFilter"><option value="">All Branches</option></select>
+        <select id="yearFilter"><option value="">All Years</option></select>
+        <button class="clear" onclick="clearFilters()">Clear</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Student</th><th>Academic</th><th>Email</th><th>Project</th><th>Submitted</th><th>Actions</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="7" class="loading"><div class="spinner"></div>Loading submissions...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="codeModal">
+  <div class="modal-content">
+    <div class="modal-header"><div><div class="kicker">PROJECT SOURCE</div><strong id="codeTitle">Project Code</strong></div><button class="close" onclick="closeCode()">✕ Close</button></div>
+    <div class="code-area"><div class="file-list" id="fileList"></div><div class="code-container"><pre id="codeContent">Select a file...</pre></div></div>
+  </div>
+</div>
+
+<div class="details-modal" id="detailsModal">
+  <div class="details-card">
+    <div class="details-head"><div><div class="kicker">STUDENT PROFILE</div><h2 id="detailsName">Student</h2></div><button class="close-light" onclick="closeDetails()">✕</button></div>
+    <div class="details-grid">
+      <div class="detail"><span>Name</span><strong id="detailsStudent">-</strong></div>
+      <div class="detail"><span>Email</span><strong id="detailsEmail">-</strong></div>
+      <div class="detail"><span>Branch</span><strong id="detailsBranch">-</strong></div>
+      <div class="detail"><span>Year</span><strong id="detailsYear">-</strong></div>
+      <div class="detail full"><span>Project</span><strong id="detailsProject">-</strong></div>
+      <div class="detail full"><span>AI Prompt</span><p id="detailsPrompt">-</p></div>
+    </div>
+    <div class="detail-actions"><a id="detailsDownload" class="primary" href="#">↓ Download ZIP</a><button class="secondary" onclick="closeDetails()">Close</button></div>
+  </div>
+</div>
+
+<script>
+let currentFiles=[];
+let allSubmissions=[];
+let selectedSubmission=null;
+
+async function checkLogin(){
+  try{
+    const response=await fetch("/api/me");
+    if(!response.ok){window.location.href="/";return false;}
+    return true;
+  }catch(error){window.location.href="/";return false;}
+}
+
+async function loadSubmissions(){
+  if(!(await checkLogin())) return;
+  const rows=document.getElementById("rows");
+  rows.innerHTML='<tr><td colspan="7" class="loading"><div class="spinner"></div>Loading submissions...</td></tr>';
+
+  try{
+    const response=await fetch("/api/submissions");
+    if(response.status===401){window.location.href="/";return;}
+    const data=await response.json();
+    if(!data.success) throw new Error(data.message||"Failed to load submissions.");
+    allSubmissions=Array.isArray(data.submissions)?data.submissions:[];
+    document.getElementById("total").textContent=allSubmissions.length;
+    populateFilters();
+    applyFilters();
+  }catch(error){
+    console.error("Submission load error:",error);
+    rows.innerHTML='<tr><td colspan="7" class="error"><div class="error-icon">!</div><strong>Failed to load submissions</strong><small>Check the server and refresh again.</small></td></tr>';
+    document.getElementById("resultInfo").textContent="Unable to load data.";
+  }
+}
+
+function populateFilters(){
+  const branch=document.getElementById("branchFilter");
+  const year=document.getElementById("yearFilter");
+  const oldBranch=branch.value,oldYear=year.value;
+  const branches=[...new Set(allSubmissions.map(x=>String(x.branch||"").trim()).filter(Boolean))].sort();
+  const years=[...new Set(allSubmissions.map(x=>String(x.year||"").trim()).filter(Boolean))].sort();
+  branch.innerHTML='<option value="">All Branches</option>'+branches.map(x=>'<option value="'+escapeAttr(x)+'">'+escapeHtml(x)+'</option>').join("");
+  year.innerHTML='<option value="">All Years</option>'+years.map(x=>'<option value="'+escapeAttr(x)+'">'+escapeHtml(x)+'</option>').join("");
+  branch.value=branches.includes(oldBranch)?oldBranch:"";
+  year.value=years.includes(oldYear)?oldYear:"";
+}
+
+function applyFilters(){
+  const q=document.getElementById("searchInput").value.trim().toLowerCase();
+  const branch=document.getElementById("branchFilter").value;
+  const year=document.getElementById("yearFilter").value;
+  const filtered=allSubmissions.filter(item=>{
+    const text=[item.studentName,item.email,item.projectName,item.branch,item.year].filter(Boolean).join(" ").toLowerCase();
+    return (!q||text.includes(q))&&(!branch||item.branch===branch)&&(!year||item.year===year);
+  });
+  renderSubmissions(filtered);
+}
+
+function renderSubmissions(items){
+  const rows=document.getElementById("rows");
+  document.getElementById("resultInfo").textContent=items.length+" submission"+(items.length===1?"":"s")+" found";
+  if(!items.length){
+    rows.innerHTML='<tr><td colspan="7" class="empty"><div class="empty-icon">⌕</div><strong>No submissions found</strong><small>Try changing your search or filters.</small></td></tr>';
+    return;
+  }
+
+  rows.innerHTML=items.map((item,index)=>{
+    const name=String(item.studentName||"Student");
+    const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w.charAt(0)).join("").toUpperCase()||"S";
+    const date=item.submittedAt?new Date(item.submittedAt).toLocaleString():"-";
+    const id=String(item._id||"");
+    return '<tr>'+
+      '<td class="num">'+(index+1)+'</td>'+
+      '<td><div class="student"><div class="avatar">'+escapeHtml(initials)+'</div><div><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(item.projectName||"Project")+'</small></div></div></td>'+
+      '<td><div class="academic"><span class="badge branch">'+escapeHtml(item.branch||"Not added")+'</span><span class="badge year">'+escapeHtml(item.year||"Not added")+'</span></div></td>'+
+      '<td class="email">'+escapeHtml(item.email||"-")+'</td>'+
+      '<td><div class="project">'+escapeHtml(item.projectName||"-")+'</div><div class="prompt">'+escapeHtml(item.aiPrompt||"No prompt")+'</div></td>'+
+      '<td class="date">'+escapeHtml(date)+'</td>'+
+      '<td><div class="actions">'+
+        '<a class="action download" href="/api/download/'+encodeURIComponent(id)+'">↓ Download</a>'+
+        '<button class="action code" data-action="code" data-id="'+escapeAttr(id)+'">&lt;/&gt; Code</button>'+
+        '<button class="action details" data-action="details" data-id="'+escapeAttr(id)+'">● Details</button>'+
+      '</div></td>'+
+    '</tr>';
+  }).join("");
+}
+
+function showDetailsById(id){
+  const item=allSubmissions.find(x=>String(x._id)===String(id));
+  if(!item)return;
+  selectedSubmission=item;
+  document.getElementById("detailsName").textContent=item.studentName||"Student";
+  document.getElementById("detailsStudent").textContent=item.studentName||"-";
+  document.getElementById("detailsEmail").textContent=item.email||"-";
+  document.getElementById("detailsBranch").textContent=item.branch||"Not added";
+  document.getElementById("detailsYear").textContent=item.year||"Not added";
+  document.getElementById("detailsProject").textContent=item.projectName||"-";
+  document.getElementById("detailsPrompt").textContent=item.aiPrompt||"No prompt";
+  document.getElementById("detailsDownload").href="/api/download/"+encodeURIComponent(String(item._id));
+  document.getElementById("detailsModal").style.display="flex";
+  document.body.classList.add("modal-open");
+}
+
+function closeDetails(){
+  document.getElementById("detailsModal").style.display="none";
+  document.body.classList.remove("modal-open");
+}
+
+async function viewCode(id){
+  try{
+    const response=await fetch("/api/code/"+encodeURIComponent(id));
+    const data=await response.json();
+    if(!response.ok||!data.success){alert(data.message||"Unable to view code.");return;}
+    currentFiles=Array.isArray(data.files)?data.files:[];
+    document.getElementById("codeTitle").textContent=(data.projectName||"Project")+" — Code";
+    const list=document.getElementById("fileList"),content=document.getElementById("codeContent");
+    if(!currentFiles.length){
+      list.innerHTML='<div class="file-item">No code files found.</div>';
+      content.textContent="No supported source files found.";
+    }else{
+      list.innerHTML=currentFiles.map((file,i)=>'<div class="file-item '+(i===0?"active":"")+'" data-file-index="'+i+'">▣ '+escapeHtml(file.name)+'</div>').join("");
+      selectFile(0);
+    }
+    document.getElementById("codeModal").style.display="block";
+    document.body.classList.add("modal-open");
+  }catch(error){console.error(error);alert("Failed to load project code.");}
+}
+
+function selectFile(index){
+  if(!currentFiles[index])return;
+  document.querySelectorAll(".file-item").forEach((el,i)=>el.classList.toggle("active",i===index));
+  document.getElementById("codeContent").textContent=currentFiles[index].content||"";
+}
+
+function closeCode(){
+  document.getElementById("codeModal").style.display="none";
+  document.body.classList.remove("modal-open");
+}
+
+function clearFilters(){
+  document.getElementById("searchInput").value="";
+  document.getElementById("branchFilter").value="";
+  document.getElementById("yearFilter").value="";
+  applyFilters();
+}
+
+async function logout(){
+  try{await fetch("/api/logout",{method:"POST"});}finally{window.location.href="/";}
+}
+
+function escapeHtml(value){
+  return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+}
+function escapeAttr(value){return escapeHtml(value);}
+
+document.getElementById("rows").addEventListener("click",function(event){
+  const button=event.target.closest("[data-action]");
+  if(!button)return;
+  const id=button.getAttribute("data-id");
+  if(button.dataset.action==="details")showDetailsById(id);
+  if(button.dataset.action==="code")viewCode(id);
+});
+
+document.getElementById("fileList").addEventListener("click",function(event){
+  const item=event.target.closest("[data-file-index]");
+  if(item)selectFile(Number(item.getAttribute("data-file-index")));
+});
+
+document.getElementById("searchInput").addEventListener("input",applyFilters);
+document.getElementById("branchFilter").addEventListener("change",applyFilters);
+document.getElementById("yearFilter").addEventListener("change",applyFilters);
+
+document.addEventListener("keydown",function(event){
+  if(event.key==="Escape"){closeCode();closeDetails();}
+});
+document.getElementById("codeModal").addEventListener("click",function(e){if(e.target===this)closeCode();});
+document.getElementById("detailsModal").addEventListener("click",function(e){if(e.target===this)closeDetails();});
+
+loadSubmissions();
+</script>
+</body>
+</html>
