@@ -11,6 +11,11 @@ const {
     GetObjectCommand
 } = require("@aws-sdk/client-s3");
 
+const {
+    swaggerUi,
+    swaggerDocument
+} = require("./swagger");
+
 
 // =======================
 // ENV
@@ -20,7 +25,8 @@ dotenv.config();
 
 const app = express();
 
-const PORT = process.env.PORT || 5000;
+const PORT =
+    process.env.PORT || 5000;
 
 
 // =======================
@@ -31,6 +37,7 @@ const JWT_SECRET =
     process.env.SESSION_SECRET ||
     process.env.JWT_SECRET;
 
+
 if (!JWT_SECRET) {
 
     console.error(
@@ -38,6 +45,7 @@ if (!JWT_SECRET) {
     );
 
     process.exit(1);
+
 }
 
 
@@ -45,7 +53,9 @@ if (!JWT_SECRET) {
 // MIDDLEWARE
 // =======================
 
-app.use(express.json());
+app.use(
+    express.json()
+);
 
 app.use(
     express.urlencoded({
@@ -58,14 +68,18 @@ app.use(
 // PUBLIC FOLDER
 // =======================
 
-const publicFolder = path.join(
-    __dirname,
-    "frontend",
-    "public"
-);
+const publicFolder =
+    path.join(
+        __dirname,
+        "frontend",
+        "public"
+    );
+
 
 app.use(
-    express.static(publicFolder)
+    express.static(
+        publicFolder
+    )
 );
 
 
@@ -73,19 +87,25 @@ app.use(
 // LOGIN RATE LIMIT
 // =======================
 
-const loginLimiter = rateLimit({
+const loginLimiter =
+    rateLimit({
 
-    windowMs: 15 * 60 * 1000,
+        windowMs:
+            15 * 60 * 1000,
 
-    max: 10,
+        max:
+            10,
 
-    message: {
-        success: false,
-        message:
-            "Too many login attempts. Please try again later."
-    }
+        message: {
 
-});
+            success: false,
+
+            message:
+                "Too many login attempts. Please try again later."
+
+        }
+
+    });
 
 
 // =======================
@@ -93,7 +113,10 @@ const loginLimiter = rateLimit({
 // =======================
 
 mongoose
-    .connect(process.env.MONGODB_URI)
+    .connect(
+        process.env.MONGODB_URI
+    )
+
     .then(() => {
 
         console.log(
@@ -101,6 +124,7 @@ mongoose
         );
 
     })
+
     .catch((error) => {
 
         console.log(
@@ -119,65 +143,257 @@ const submissionSchema =
     new mongoose.Schema({
 
         studentName: {
-            type: String,
-            required: true
-        },
 
-        // =======================
-        // STUDENT BRANCH
-        // =======================
+            type: String,
+
+            required: true,
+
+            trim: true
+
+        },
 
         branch: {
+
             type: String,
-            default: ""
+
+            default: "",
+
+            trim: true
+
         },
 
-        // =======================
-        // STUDENT YEAR
-        // =======================
-
         year: {
+
             type: String,
-            default: ""
+
+            default: "",
+
+            trim: true
+
         },
 
         email: {
+
             type: String,
-            required: true
+
+            required: true,
+
+            trim: true
+
         },
 
         projectName: {
+
             type: String,
-            required: true
+
+            required: true,
+
+            trim: true
+
         },
 
         aiPrompt: {
+
             type: String,
-            required: true
+
+            required: true,
+
+            trim: true
+
         },
 
         fileUrl: {
+
             type: String,
+
             required: true
+
         },
 
         fileName: {
+
             type: String,
+
             required: true
+
+        },
+
+        liveUrl: {
+
+            type: String,
+
+            default: "",
+
+            trim: true
+
         },
 
         submittedAt: {
+
             type: Date,
+
             default: Date.now
+
         }
 
     });
 
 
+// =======================
+// SUBMISSION MODEL
+// =======================
+
 const Submission =
     mongoose.model(
         "Submission",
         submissionSchema
+    );
+
+
+// =======================
+// FEEDBACK SCHEMA
+// =======================
+
+const feedbackSchema =
+    new mongoose.Schema({
+
+        submissionId: {
+
+            type:
+                mongoose.Schema.Types.ObjectId,
+
+            ref:
+                "Submission",
+
+            required: true
+
+        },
+
+        studentName: {
+
+            type: String,
+
+            default: "",
+
+            trim: true
+
+        },
+
+        email: {
+
+            type: String,
+
+            default: "",
+
+            trim: true
+
+        },
+
+        branch: {
+
+            type: String,
+
+            default: "",
+
+            trim: true
+
+        },
+
+        year: {
+
+            type: String,
+
+            default: "",
+
+            trim: true
+
+        },
+
+        rollNo: {
+
+            type: String,
+
+            default: "",
+
+            trim: true
+
+        },
+
+        overallExperience: {
+
+            type: Number,
+
+            required: true,
+
+            min: 1,
+
+            max: 5
+
+        },
+
+        organisation: {
+
+            type: Number,
+
+            required: true,
+
+            min: 1,
+
+            max: 5
+
+        },
+
+        activities: {
+
+            type: Number,
+
+            required: true,
+
+            min: 1,
+
+            max: 5
+
+        },
+
+        likedMost: {
+
+            type: String,
+
+            required: true,
+
+            trim: true
+
+        },
+
+        suggestions: {
+
+            type: String,
+
+            required: true,
+
+            trim: true
+
+        },
+
+        submittedAt: {
+
+            type: Date,
+
+            default: Date.now
+
+        }
+
+    });
+
+
+// =======================
+// FEEDBACK MODEL
+// =======================
+
+const Feedback =
+    mongoose.model(
+        "Feedback",
+        feedbackSchema
     );
 
 
@@ -188,7 +404,8 @@ const Submission =
 const filebase =
     new S3Client({
 
-        region: "auto",
+        region:
+            "auto",
 
         endpoint:
             "https://s3.filebase.io",
@@ -217,6 +434,7 @@ function parseCookies(req) {
 
     const cookies = {};
 
+
     header
         .split(";")
         .forEach((part) => {
@@ -224,24 +442,38 @@ function parseCookies(req) {
             const index =
                 part.indexOf("=");
 
+
             if (index === -1) {
+
                 return;
+
             }
+
 
             const key =
                 part
-                    .slice(0, index)
+                    .slice(
+                        0,
+                        index
+                    )
                     .trim();
+
 
             const value =
                 part
-                    .slice(index + 1)
+                    .slice(
+                        index + 1
+                    )
                     .trim();
 
+
             cookies[key] =
-                decodeURIComponent(value);
+                decodeURIComponent(
+                    value
+                );
 
         });
+
 
     return cookies;
 
@@ -258,8 +490,11 @@ function setAdminCookie(
 ) {
 
     res.setHeader(
+
         "Set-Cookie",
+
         `adminToken=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=14400`
+
     );
 
 }
@@ -269,11 +504,16 @@ function setAdminCookie(
 // CLEAR ADMIN COOKIE
 // =======================
 
-function clearAdminCookie(res) {
+function clearAdminCookie(
+    res
+) {
 
     res.setHeader(
+
         "Set-Cookie",
+
         "adminToken=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0"
+
     );
 
 }
@@ -294,8 +534,10 @@ function requireAdmin(
         const cookies =
             parseCookies(req);
 
+
         const token =
             cookies.adminToken;
+
 
         if (!token) {
 
@@ -334,6 +576,7 @@ function requireAdmin(
         req.admin =
             decoded;
 
+
         next();
 
     }
@@ -354,15 +597,12 @@ function requireAdmin(
     }
 
 }
-
-
 // =======================
 // LOGIN PAGE
 // =======================
 
 app.get(
     "/",
-
     (req, res) => {
 
         const cookies =
@@ -404,7 +644,6 @@ app.get(
         );
 
     }
-
 );
 
 
@@ -414,9 +653,7 @@ app.get(
 
 app.post(
     "/api/login",
-
     loginLimiter,
-
     (req, res) => {
 
         const {
@@ -505,17 +742,15 @@ app.post(
         });
 
     }
-
 );
 
 
 // =======================
-// CHECK LOGIN
+// CHECK ADMIN LOGIN
 // =======================
 
 app.get(
     "/api/me",
-
     (req, res) => {
 
         try {
@@ -567,7 +802,6 @@ app.get(
         }
 
     }
-
 );
 
 
@@ -577,10 +811,12 @@ app.get(
 
 app.post(
     "/api/logout",
-
     (req, res) => {
 
-        clearAdminCookie(res);
+        clearAdminCookie(
+            res
+        );
+
 
         res.json({
 
@@ -589,7 +825,448 @@ app.post(
         });
 
     }
+);
 
+
+// =======================
+// SUBMIT FEEDBACK
+// =======================
+
+app.post(
+    "/api/feedback",
+    async (req, res) => {
+
+        try {
+
+            const {
+                submissionId,
+                overallExperience,
+                organisation,
+                activities,
+                likedMost,
+                suggestions
+            } = req.body;
+
+
+            // =======================
+            // CHECK SUBMISSION ID
+            // =======================
+
+            if (!submissionId) {
+
+                return res
+                    .status(400)
+                    .json({
+
+                        success: false,
+
+                        message:
+                            "Submission ID is required."
+
+                    });
+
+            }
+
+
+            if (
+                !mongoose.Types.ObjectId.isValid(
+                    submissionId
+                )
+            ) {
+
+                return res
+                    .status(400)
+                    .json({
+
+                        success: false,
+
+                        message:
+                            "Invalid submission ID."
+
+                    });
+
+            }
+
+
+            // =======================
+            // FIND SUBMISSION
+            // =======================
+
+            const submission =
+                await Submission.findById(
+                    submissionId
+                );
+
+
+            if (!submission) {
+
+                return res
+                    .status(404)
+                    .json({
+
+                        success: false,
+
+                        message:
+                            "Submission not found."
+
+                    });
+
+            }
+
+
+            // =======================
+            // RATINGS
+            // =======================
+
+            const ratings = [
+
+                Number(
+                    overallExperience
+                ),
+
+                Number(
+                    organisation
+                ),
+
+                Number(
+                    activities
+                )
+
+            ];
+
+
+            if (
+                !ratings.every(
+                    (rating) =>
+                        Number.isInteger(
+                            rating
+                        ) &&
+                        rating >= 1 &&
+                        rating <= 5
+                )
+            ) {
+
+                return res
+                    .status(400)
+                    .json({
+
+                        success: false,
+
+                        message:
+                            "All ratings must be between 1 and 5."
+
+                    });
+
+            }
+
+
+            // =======================
+            // TEXT VALIDATION
+            // =======================
+
+            const likedText =
+                String(
+                    likedMost || ""
+                ).trim();
+
+
+            const suggestionText =
+                String(
+                    suggestions || ""
+                ).trim();
+
+
+            if (
+                !likedText ||
+                !suggestionText
+            ) {
+
+                return res
+                    .status(400)
+                    .json({
+
+                        success: false,
+
+                        message:
+                            "Please complete all feedback fields."
+
+                    });
+
+            }
+
+
+            // =======================
+            // DUPLICATE CHECK
+            // =======================
+
+            const existingFeedback =
+                await Feedback.findOne({
+
+                    submissionId:
+                        submission._id
+
+                });
+
+
+            if (existingFeedback) {
+
+                return res
+                    .status(409)
+                    .json({
+
+                        success: false,
+
+                        message:
+                            "Feedback has already been submitted for this submission."
+
+                    });
+
+            }
+
+
+            // =======================
+            // CREATE FEEDBACK
+            // =======================
+
+            const feedback =
+                new Feedback({
+
+                    submissionId:
+                        submission._id,
+
+                    studentName:
+                        submission.studentName,
+
+                    email:
+                        submission.email,
+
+                    branch:
+                        submission.branch,
+
+                    year:
+                        submission.year,
+
+                    rollNo:
+                        submission.rollNo,
+
+                    overallExperience:
+                        ratings[0],
+
+                    organisation:
+                        ratings[1],
+
+                    activities:
+                        ratings[2],
+
+                    likedMost:
+                        likedText,
+
+                    suggestions:
+                        suggestionText
+
+                });
+
+
+            // =======================
+            // SAVE FEEDBACK
+            // =======================
+
+            await feedback.save();
+
+
+            console.log(
+                "Feedback saved:",
+                feedback._id.toString()
+            );
+
+
+            return res.json({
+
+                success: true,
+
+                message:
+                    "Feedback submitted successfully.",
+
+                feedbackId:
+                    feedback._id
+
+            });
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Feedback Save Error:",
+                error.message
+            );
+
+
+            return res
+                .status(500)
+                .json({
+
+                    success: false,
+
+                    message:
+                        "Unable to save feedback."
+
+                });
+
+        }
+
+    }
+);
+
+
+// =======================
+// GET ADMIN FEEDBACK
+// =======================
+
+app.get(
+    "/api/admin/feedback",
+    requireAdmin,
+    async (req, res) => {
+
+        try {
+
+            const feedback =
+                await Feedback
+                    .find()
+                    .sort({
+
+                        submittedAt: -1
+
+                    })
+                    .lean();
+
+
+            const total =
+                feedback.length;
+
+
+            let overallTotal = 0;
+
+            let organisationTotal = 0;
+
+            let activitiesTotal = 0;
+
+
+            feedback.forEach(
+                (item) => {
+
+                    overallTotal +=
+                        Number(
+                            item.overallExperience
+                        ) || 0;
+
+
+                    organisationTotal +=
+                        Number(
+                            item.organisation
+                        ) || 0;
+
+
+                    activitiesTotal +=
+                        Number(
+                            item.activities
+                        ) || 0;
+
+                }
+            );
+
+
+            // =======================
+            // AVERAGES
+            // =======================
+
+            const averages = {
+
+                overall:
+
+                    total
+
+                        ? Number(
+                            (
+                                overallTotal /
+                                total
+                            ).toFixed(1)
+                        )
+
+                        : 0,
+
+
+                organisation:
+
+                    total
+
+                        ? Number(
+                            (
+                                organisationTotal /
+                                total
+                            ).toFixed(1)
+                        )
+
+                        : 0,
+
+
+                activities:
+
+                    total
+
+                        ? Number(
+                            (
+                                activitiesTotal /
+                                total
+                            ).toFixed(1)
+                        )
+
+                        : 0
+
+            };
+
+
+            // =======================
+            // RESPONSE
+            // =======================
+
+            return res.json({
+
+                success: true,
+
+                totalFeedback:
+                    total,
+
+                averages,
+
+                feedback
+
+            });
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Admin Feedback Error:",
+                error.message
+            );
+
+
+            return res
+                .status(500)
+                .json({
+
+                    success: false,
+
+                    message:
+                        "Failed to load feedback."
+
+                });
+
+        }
+
+    }
 );
 
 
@@ -599,9 +1276,7 @@ app.post(
 
 app.get(
     "/api/submissions",
-
     requireAdmin,
-
     async (req, res) => {
 
         try {
@@ -610,12 +1285,14 @@ app.get(
                 await Submission
                     .find()
                     .sort({
+
                         submittedAt: -1
+
                     })
                     .lean();
 
 
-            res.json({
+            return res.json({
 
                 success: true,
 
@@ -627,13 +1304,13 @@ app.get(
 
         catch (error) {
 
-            console.log(
+            console.error(
                 "Submission Error:",
                 error.message
             );
 
 
-            res
+            return res
                 .status(500)
                 .json({
 
@@ -647,7 +1324,6 @@ app.get(
         }
 
     }
-
 );
 
 
@@ -657,9 +1333,7 @@ app.get(
 
 app.get(
     "/api/submissions/count",
-
     requireAdmin,
-
     async (req, res) => {
 
         try {
@@ -669,7 +1343,7 @@ app.get(
                     .countDocuments();
 
 
-            res.json({
+            return res.json({
 
                 success: true,
 
@@ -681,26 +1355,29 @@ app.get(
 
         catch (error) {
 
-            res
+            console.error(
+                "Submission Count Error:",
+                error.message
+            );
+
+
+            return res
                 .status(500)
                 .json({
 
                     success: false,
 
                     message:
-                        "Failed to get count."
+                        "Failed to get submission count."
 
                 });
 
         }
 
     }
-
 );
-
-
 // =======================
-// SAFE DOWNLOAD FILE NAME
+// SAFE FILE NAME
 // =======================
 
 function safeFilePart(
@@ -730,27 +1407,81 @@ function safeFilePart(
 
 
 // =======================
-// DOWNLOAD ZIP
+// FILEBASE KEY
+// =======================
+
+function getFilebaseKey(
+    fileUrl
+) {
+
+    try {
+
+        if (!fileUrl) {
+            return null;
+        }
+
+        const url =
+            new URL(fileUrl);
+
+        let pathname =
+            decodeURIComponent(
+                url.pathname
+            );
+
+        pathname =
+            pathname.replace(
+                /^\/+/,
+                ""
+            );
+
+        console.log(
+            "Filebase URL:",
+            fileUrl
+        );
+
+        console.log(
+            "Filebase Bucket:",
+            process.env.FILEBASE_BUCKET
+        );
+
+        console.log(
+            "Actual Filebase Key:",
+            pathname
+        );
+
+        return pathname;
+
+    }
+
+    catch (error) {
+
+        console.log(
+            "Filebase Key Error:",
+            error.message
+        );
+
+        return null;
+
+    }
+
+}
+
+
+// =======================
+// DOWNLOAD SUBMISSION
 // =======================
 
 app.get(
     "/api/download/:id",
-
     requireAdmin,
-
     async (req, res) => {
 
         try {
-
-            // =======================
-            // FIND SUBMISSION
-            // =======================
 
             const submission =
                 await Submission.findById(
                     req.params.id
                 );
-
 
             if (!submission) {
 
@@ -762,16 +1493,10 @@ app.get(
 
             }
 
-
-            // =======================
-            // GET FILEBASE KEY
-            // =======================
-
             const key =
                 getFilebaseKey(
                     submission.fileUrl
                 );
-
 
             if (!key) {
 
@@ -782,73 +1507,6 @@ app.get(
                     );
 
             }
-
-
-            // =======================
-            // DOWNLOAD DEBUG
-            // =======================
-
-            console.log(
-                "======================="
-            );
-
-            console.log(
-                "DOWNLOAD DEBUG"
-            );
-
-            console.log(
-                "Submission ID:",
-                req.params.id
-            );
-
-            console.log(
-                "File URL:",
-                submission.fileUrl
-            );
-
-            console.log(
-                "File Name:",
-                submission.fileName
-            );
-
-            console.log(
-                "Student Name:",
-                submission.studentName
-            );
-
-            console.log(
-                "Branch:",
-                submission.branch
-            );
-
-            console.log(
-                "Year:",
-                submission.year
-            );
-
-            console.log(
-                "Project Name:",
-                submission.projectName
-            );
-
-            console.log(
-                "Bucket:",
-                process.env.FILEBASE_BUCKET
-            );
-
-            console.log(
-                "Key:",
-                key
-            );
-
-            console.log(
-                "======================="
-            );
-
-
-            // =======================
-            // GET FILE FROM FILEBASE
-            // =======================
 
             const command =
                 new GetObjectCommand({
@@ -861,16 +1519,10 @@ app.get(
 
                 });
 
-
             const response =
                 await filebase.send(
                     command
                 );
-
-
-            // =======================
-            // STUDENT DOWNLOAD FILE NAME
-            // =======================
 
             const studentName =
                 safeFilePart(
@@ -896,30 +1548,18 @@ app.get(
                     "Project"
                 );
 
-
-            // =======================
-            // FINAL ZIP NAME
-            // =======================
-
-            const fileName =
+            const zipFileName =
                 `${studentName}_${branch}_${year}_${projectName}.zip`;
-
-
-            // =======================
-            // DOWNLOAD HEADERS
-            // =======================
 
             res.setHeader(
                 "Content-Type",
                 "application/zip"
             );
 
-
             res.setHeader(
                 "Content-Disposition",
-                `attachment; filename="${fileName.replace(/"/g, "")}"`
+                `attachment; filename="${zipFileName}"`
             );
-
 
             if (
                 response.ContentLength
@@ -932,18 +1572,15 @@ app.get(
 
             }
 
-
-            // =======================
-            // SEND FILE
-            // =======================
-
             if (
                 response.Body &&
                 typeof response.Body.pipe ===
                 "function"
             ) {
 
-                response.Body.pipe(res);
+                response.Body.pipe(
+                    res
+                );
 
             }
 
@@ -960,11 +1597,11 @@ app.get(
 
                 }
 
-
-                const buffer =
-                    Buffer.concat(chunks);
-
-                res.end(buffer);
+                res.end(
+                    Buffer.concat(
+                        chunks
+                    )
+                );
 
             }
 
@@ -972,15 +1609,14 @@ app.get(
 
         catch (error) {
 
-            console.log(
+            console.error(
                 "Download Error:",
                 error.message
             );
 
-
             if (!res.headersSent) {
 
-                return res
+                res
                     .status(500)
                     .send(
                         "Download failed: " +
@@ -992,7 +1628,6 @@ app.get(
         }
 
     }
-
 );
 
 
@@ -1002,19 +1637,15 @@ app.get(
 
 app.get(
     "/api/code/:id",
-
     requireAdmin,
-
     async (req, res) => {
 
         try {
 
             const submission =
-                await Submission
-                    .findById(
-                        req.params.id
-                    );
-
+                await Submission.findById(
+                    req.params.id
+                );
 
             if (!submission) {
 
@@ -1031,12 +1662,10 @@ app.get(
 
             }
 
-
             const key =
                 getFilebaseKey(
                     submission.fileUrl
                 );
-
 
             if (!key) {
 
@@ -1053,7 +1682,6 @@ app.get(
 
             }
 
-
             const command =
                 new GetObjectCommand({
 
@@ -1065,15 +1693,12 @@ app.get(
 
                 });
 
-
             const response =
                 await filebase.send(
                     command
                 );
 
-
             const chunks = [];
-
 
             for await (
                 const chunk
@@ -1084,25 +1709,20 @@ app.get(
 
             }
 
-
             const zipBuffer =
                 Buffer.concat(
                     chunks
                 );
-
 
             const zip =
                 new AdmZip(
                     zipBuffer
                 );
 
-
             const entries =
                 zip.getEntries();
 
-
             const files = [];
-
 
             for (
                 const entry
@@ -1117,38 +1737,24 @@ app.get(
 
                 }
 
-
                 const fileName =
                     entry.entryName;
 
                 const lower =
                     fileName.toLowerCase();
 
-
                 const allowed =
-
                     lower.endsWith(".html") ||
-
                     lower.endsWith(".css") ||
-
                     lower.endsWith(".js") ||
-
                     lower.endsWith(".json") ||
-
                     lower.endsWith(".py") ||
-
                     lower.endsWith(".java") ||
-
                     lower.endsWith(".c") ||
-
                     lower.endsWith(".cpp") ||
-
                     lower.endsWith(".h") ||
-
                     lower.endsWith(".txt") ||
-
                     lower.endsWith(".md");
-
 
                 if (!allowed) {
 
@@ -1156,14 +1762,12 @@ app.get(
 
                 }
 
-
                 const content =
                     entry
                         .getData()
                         .toString(
                             "utf8"
                         );
-
 
                 files.push({
 
@@ -1176,7 +1780,6 @@ app.get(
                 });
 
             }
-
 
             res.json({
 
@@ -1193,11 +1796,10 @@ app.get(
 
         catch (error) {
 
-            console.log(
+            console.error(
                 "Code View Error:",
                 error.message
             );
-
 
             res
                 .status(500)
@@ -1213,78 +1815,66 @@ app.get(
         }
 
     }
-
 );
 
 
 // =======================
-// FILEBASE KEY
+// FEEDBACK PAGE
 // =======================
 
-function getFilebaseKey(fileUrl) {
+app.get(
+    "/feedback.html",
+    (req, res) => {
 
-    try {
-
-        if (!fileUrl) {
-            return null;
-        }
-
-
-        const url =
-            new URL(fileUrl);
-
-
-        let pathname =
-            decodeURIComponent(
-                url.pathname
-            );
-
-
-        // Remove only the first /
-        // DO NOT remove bucket name
-
-        pathname =
-            pathname.replace(
-                /^\/+/,
-                ""
-            );
-
-
-        console.log(
-            "Filebase URL:",
-            fileUrl
+        res.sendFile(
+            path.join(
+                publicFolder,
+                "feedback.html"
+            )
         );
-
-
-        console.log(
-            "Filebase Bucket:",
-            process.env.FILEBASE_BUCKET
-        );
-
-
-        console.log(
-            "Actual Filebase Key:",
-            pathname
-        );
-
-
-        return pathname;
 
     }
+);
 
-    catch (error) {
 
-        console.log(
-            "Filebase Key Error:",
-            error.message
+// =======================
+// ADMIN FEEDBACK PAGE
+// =======================
+
+app.get(
+    "/feedback-admin.html",
+    requireAdmin,
+    (req, res) => {
+
+        res.sendFile(
+            path.join(
+                publicFolder,
+                "feedback-admin.html"
+            )
         );
 
+    }
+);
 
-        return null;
+
+// =======================
+// FEEDBACK DETAIL PAGE
+// =======================
+
+app.get(
+    "/feedback-detail.html",
+    requireAdmin,
+    (req, res) => {
+
+        res.sendFile(
+            path.join(
+                publicFolder,
+                "feedback-detail.html"
+            )
+        );
 
     }
-
-}
+);
 
 
 // =======================
@@ -1293,7 +1883,7 @@ function getFilebaseKey(fileUrl) {
 
 app.get(
     "/admin.html",
-
+    requireAdmin,
     (req, res) => {
 
         res.sendFile(
@@ -1304,12 +1894,24 @@ app.get(
         );
 
     }
-
 );
 
 
 // =======================
-// 404
+// SWAGGER
+// =======================
+
+app.use(
+    "/api-docs",
+    swaggerUi.serve,
+    swaggerUi.setup(
+        swaggerDocument
+    )
+);
+
+
+// =======================
+// 404 HANDLER
 // =======================
 
 app.use(
@@ -1318,11 +1920,10 @@ app.use(
         res
             .status(404)
             .send(
-                "Admin page not found."
+                "Page not found."
             );
 
     }
-
 );
 
 
@@ -1341,6 +1942,22 @@ app.listen(
 
         console.log(
             `Public folder: ${publicFolder}`
+        );
+
+        console.log(
+            `Feedback page: http://127.0.0.1:${PORT}/feedback.html`
+        );
+
+        console.log(
+            `Admin Feedback: http://127.0.0.1:${PORT}/feedback-admin.html`
+        );
+
+        console.log(
+            `Feedback Detail: http://127.0.0.1:${PORT}/feedback-detail.html`
+        );
+
+        console.log(
+            `Swagger: http://127.0.0.1:${PORT}/api-docs`
         );
 
     }

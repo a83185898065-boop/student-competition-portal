@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event Feedback</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Inter", sans-serif;
+    background: #f3f6fa;
+    color: #14243d;
+    min-height: 100vh;
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+.header {
+    background:
+        linear-gradient(
+            135deg,
+            #0b1a33,
+            #173965,
+            #2563eb
+        );
+
+    color: #fff;
+    padding: 28px 20px;
+}
+
+.header-inner {
+    max-width: 850px;
+    margin: auto;
+
+    display: flex;
+    align-items: center;
+
+    gap: 15px;
+}
+
+.logo {
+    width: 52px;
+    height: 52px;
+
+    border-radius: 15px;
+
+    background:
+        rgba(255,255,255,.13);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 21px;
+}
+
+.header h1 {
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.header p {
+    font-size: 12px;
+
+    color:
+        rgba(255,255,255,.72);
+
+    margin-top: 4px;
+}
+
+
+/* =========================
+   CONTAINER
+========================= */
+
+.container {
+    max-width: 850px;
+    margin: 28px auto;
+
+    padding: 0 18px;
+}
+
+
+/* =========================
+   NAVIGATION
+========================= */
+
+.nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 18px;
+}
+
+.nav a {
+    color: #3154d9;
+
+    text-decoration: none;
+
+    font-size: 12px;
+
+    font-weight: 700;
+}
+
+.nav a:hover {
+    color: #1d3fb9;
+}
+
+
+/* =========================
+   CARD
+========================= */
+
+.card {
+    background: #fff;
+
+    border:
+        1px solid #e1e8f0;
+
+    border-radius: 18px;
+
+    box-shadow:
+        0 8px 28px
+        rgba(20,50,90,.06);
+
+    overflow: hidden;
+}
+
+.card-head {
+    padding: 20px 22px;
+
+    border-bottom:
+        1px solid #e8edf3;
+}
+
+.card-head h2 {
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.card-head p {
+    font-size: 12px;
+
+    color: #78869b;
+
+    margin-top: 5px;
+}
+
+.body {
+    padding: 22px;
+}
+
+
+/* =========================
+   INFO
+========================= */
+
+.info {
+    background: #f8fafc;
+
+    border:
+        1px solid #e7edf4;
+
+    border-radius: 12px;
+
+    padding: 13px;
+
+    margin-bottom: 24px;
+
+    font-size: 12px;
+
+    color: #69788f;
+}
+
+.info i {
+    color: #4162df;
+    margin-right: 5px;
+}
+
+
+/* =========================
+   QUESTION
+========================= */
+
+.question {
+    margin-bottom: 26px;
+}
+
+.question:last-child {
+    margin-bottom: 4px;
+}
+
+.question label.question-title {
+    display: block;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    margin-bottom: 12px;
+}
+
+.required {
+    color: #e11d48;
+}
+
+
+/* =========================
+   STAR RATING
+========================= */
+
+.rating {
+    display: flex;
+
+    flex-direction: row-reverse;
+
+    justify-content: flex-end;
+
+    gap: 7px;
+}
+
+.rating input {
+    display: none;
+}
+
+.rating label {
+    width: 39px;
+    height: 39px;
+
+    border: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+
+    color: #cbd5e1;
+
+    font-size: 29px;
+
+    transition:
+        color .18s ease,
+        transform .18s ease;
+}
+
+.rating label::before {
+    content: "★";
+}
+
+.rating label:hover,
+.rating label:hover ~ label,
+.rating input:checked ~ label {
+    color: #f59e0b;
+}
+
+.rating label:hover {
+    transform: scale(1.16);
+}
+
+.rating input:checked + label {
+    transform: scale(1.08);
+}
+
+
+/* =========================
+   TEXTAREA
+========================= */
+
+textarea {
+    width: 100%;
+
+    min-height: 115px;
+
+    resize: vertical;
+
+    border:
+        1px solid #dce4ee;
+
+    border-radius: 12px;
+
+    padding: 13px;
+
+    font:
+        13px Inter, sans-serif;
+
+    outline: none;
+
+    color: #26364f;
+
+    background: #fff;
+}
+
+textarea::placeholder {
+    color: #9aa6b8;
+}
+
+textarea:focus {
+    border-color: #4162df;
+
+    box-shadow:
+        0 0 0 3px
+        rgba(65,98,223,.08);
+}
+
+
+/* =========================
+   ACTIONS
+========================= */
+
+.actions {
+    display: flex;
+
+    gap: 10px;
+
+    justify-content: flex-end;
+
+    margin-top: 24px;
+}
+
+.btn {
+    border: 0;
+
+    border-radius: 11px;
+
+    padding: 12px 18px;
+
+    font:
+        700 12px Inter, sans-serif;
+
+    cursor: pointer;
+
+    text-decoration: none;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 8px;
+
+    transition: .2s;
+}
+
+.btn-light {
+    background: #fff;
+
+    border:
+        1px solid #dce4ee;
+
+    color: #3154d9;
+}
+
+.btn-light:hover {
+    background: #f6f8fc;
+}
+
+.btn-primary {
+    background: #18345f;
+
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: #244a82;
+}
+
+.btn-primary:disabled {
+    opacity: .65;
+
+    cursor: not-allowed;
+}
+
+
+/* =========================
+   STATUS
+========================= */
+
+.status {
+    display: none;
+
+    margin-bottom: 16px;
+
+    padding: 12px 14px;
+
+    border-radius: 11px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+}
+
+.status.error {
+    display: block;
+
+    background: #fff1f2;
+
+    color: #be123c;
+
+    border:
+        1px solid #fecdd3;
+}
+
+.status.success {
+    display: block;
+
+    background: #ecfdf5;
+
+    color: #047857;
+
+    border:
+        1px solid #a7f3d0;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 600px) {
+
+    .header h1 {
+        font-size: 20px;
+    }
+
+    .container {
+        padding: 0 14px;
+    }
+
+    .body {
+        padding: 18px;
+    }
+
+    .rating {
+        gap: 4px;
+    }
+
+    .rating label {
+        width: 38px;
+        height: 38px;
+        font-size: 27px;
+    }
+
+    .actions {
+        flex-direction: column;
+    }
+
+    .btn {
+        width: 100%;
+    }
+
+}
+
+</style>
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     HEADER
+========================= -->
+
+<header class="header">
+
+    <div class="header-inner">
+
+        <div class="logo">
+
+            <i class="fas fa-comments"></i>
+
+        </div>
+
+        <div>
+
+            <h1>
+                Event Feedback
+            </h1>
+
+            <p>
+                We value your experience and suggestions
+            </p>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- =========================
+     MAIN
+========================= -->
+
+<main class="container">
+
+
+    <!-- NAVIGATION -->
+
+    <div class="nav">
+
+        <a
+            href="#"
+            id="submissionLink"
+        >
+
+            <i class="fas fa-arrow-left"></i>
+
+            Go to Submission
+
+        </a>
+
+    </div>
+
+
+    <!-- STATUS -->
+
+    <div
+        id="status"
+    ></div>
+
+
+    <!-- CARD -->
+
+    <section class="card">
+
+
+        <!-- CARD HEADER -->
+
+        <div class="card-head">
+
+            <h2>
+                Share Your Feedback
+            </h2>
+
+            <p>
+                Please answer all questions honestly.
+            </p>
+
+        </div>
+
+
+        <!-- FORM BODY -->
+
+        <div class="body">
+
+
+            <div class="info">
+
+                <i class="fas fa-circle-info"></i>
+
+                Your feedback will be saved with
+                your submission information.
+
+            </div>
+
+
+            <form
+                id="feedbackForm"
+            >
+
+
+                <!-- =====================
+                     OVERALL EXPERIENCE
+                ====================== -->
+
+                <div class="question">
+
+                    <label class="question-title">
+
+                        How would you rate the overall
+                        experience of the event?
+
+                        <span class="required">
+                            *
+                        </span>
+
+                    </label>
+
+
+                    <div class="rating">
+
+
+                        <input
+                            type="radio"
+                            id="overall5"
+                            name="overallExperience"
+                            value="5"
+                        >
+
+                        <label
+                            for="overall5"
+                            title="Excellent"
+                        ></label>
+
+
+                        <input
+                            type="radio"
+                            id="overall4"
+                            name="overallExperience"
+                            value="4"
+                        >
+
+                        <label
+                            for="overall4"
+                            title="Very Good"
+                        ></label>
+
+
+                        <input
+                            type="radio"
+                            id="overall3"
+                            name="overallExperience"
+                            value="3"
+                        >
+
+                        <label
+                            for="overall3"
+                            title="Good"
+                        ></label>
+
+
+                        <input
+                            type="radio"
+                            id="overall2"
+                            name="overallExperience"
+                            value="2"
+                        >
+
+                        <label
+                            for="overall2"
+                            title="Average"
+                        ></label>
+
+
+                        <input
+                            type="radio"
+                            id="overall1"
+                            name="overallExperience"
+                            value="1"
+                        >
+
+                        <label
+                            for="overall1"
+                            title="Poor"
+                        ></label>
+
+
+                    </div>
+
+                </div>
+
+
+                <!-- =====================
+                     ORGANISATION
+                ====================== -->
+
+                <div class="question">
+
+                    <label class="question-title">
+
+                        How well was the event organised
+                        and managed?
+
+                        <span class="required">
+                            *
+                        </span>
+
+                    </label>
+
+
+                    <div class="rating">
+
+
+                        <input
+                            type="radio"
+                            id="org5"
+                            name="organisation"
+                            value="5"
+                        >
+
+                        <label
+                            for="org5"
+                            title="Excellent"
+                        ></label>
+
+
+                        <input
+                            type="radio"
+                            id="org4"
+                            name="organisation"
+                            value="4"
+                        >
+
+                        <label
+                            for="org4"
+                            title="Very Good"
+                        ></label>
+
+
+                        <input
+                            type="radio"
+                            id="org3"
+                            name="organisation"
+                            value="3"
+                        >
+
+                        <label
+                            for="org3"
+                            title="Good"
+                        ></label>
+
+
+                        <input
+                            type="radio"
+                            id="org2"
+                            name="organisation"
+                            value="2"
+                        >
+
+                        <label
+                            for="org2"
+                            title="Average"
+                        ></label>
+
+
+                        <input
+                            type="radio"
+                            id="org1"
+                            name="organisation"
+                            value="1"
+                        >
+
+                        <label
+                            for="org1"
+                            title="Poor"
+                        ></label>
+
+
+                    </div>
+
+                </div>
+
+
+                <!-- =====================
+                     ACTIVITIES
+                ====================== -->
+
+                <div class="question">
+
+                    <label class="question-title">
+
+                        How satisfied were you with
+                        the activities and sessions?
+
+                        <span class="required">
+                            *
+                        </span>
+
+                    </label>
+
+
+                    <div class="rating">
+
+
+                        <input
+                            type="radio"
+                            id="act5"
+                            name="activities"
+                            value="5"
+                        >
+
+                        <label
+                            for="act5"
+                            title="Excellent"
+                        ></label>
+
+
+                        <input
+                            type="radio"
+                            id="act4"
+                            name="activities"
+                            value="4"
+                        >
+
+                        <label
+                            for="act4"
+                            title="Very Good"
+                        ></label>
+
+
+                        <input
+                            type="radio"
+                            id="act3"
+                            name="activities"
+                            value="3"
+                        >
+
+                        <label
+                            for="act3"
+                            title="Good"
+                        ></label>
+
+
+                        <input
+                            type="radio"
+                            id="act2"
+                            name="activities"
+                            value="2"
+                        >
+
+                        <label
+                            for="act2"
+                            title="Average"
+                        ></label>
+
+
+                        <input
+                            type="radio"
+                            id="act1"
+                            name="activities"
+                            value="1"
+                        >
+
+                        <label
+                            for="act1"
+                            title="Poor"
+                        ></label>
+
+
+                    </div>
+
+                </div>
+
+
+                <!-- =====================
+                     LIKED MOST
+                ====================== -->
+
+                <div class="question">
+
+                    <label
+                        class="question-title"
+                        for="likedMost"
+                    >
+
+                        What did you like the most
+                        about the event?
+
+                        <span class="required">
+                            *
+                        </span>
+
+                    </label>
+
+
+                    <textarea
+                        id="likedMost"
+                        name="likedMost"
+                        placeholder="Tell us what you enjoyed..."
+                        required
+                    ></textarea>
+
+                </div>
+
+
+                <!-- =====================
+                     SUGGESTIONS
+                ====================== -->
+
+                <div class="question">
+
+                    <label
+                        class="question-title"
+                        for="suggestions"
+                    >
+
+                        What suggestions would you give
+                        us to improve future events?
+
+                        <span class="required">
+                            *
+                        </span>
+
+                    </label>
+
+
+                    <textarea
+                        id="suggestions"
+                        name="suggestions"
+                        placeholder="Share your suggestions..."
+                        required
+                    ></textarea>
+
+                </div>
+
+
+                <!-- =====================
+                     BUTTONS
+                ====================== -->
+
+                <div class="actions">
+
+
+                    <a
+                        href="#"
+                        id="cancelLink"
+                        class="btn btn-light"
+                    >
+
+                        <i class="fas fa-arrow-left"></i>
+
+                        Go to Submission
+
+                    </a>
+
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                        id="submitBtn"
+                    >
+
+                        <i class="fas fa-paper-plane"></i>
+
+                        Submit Feedback
+
+                    </button>
+
+
+                </div>
+
+
+            </form>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<script>
+
+
+// =========================
+// GET SUBMISSION ID
+// =========================
+
+const params =
+    new URLSearchParams(
+        window.location.search
+    );
+
+
+const submissionId =
+    params.get(
+        "submissionId"
+    ) ||
+    localStorage.getItem(
+        "submissionId"
+    );
+
+
+// =========================
+// ELEMENTS
+// =========================
+
+const submissionLink =
+    document.getElementById(
+        "submissionLink"
+    );
+
+
+const cancelLink =
+    document.getElementById(
+        "cancelLink"
+    );
+
+
+const form =
+    document.getElementById(
+        "feedbackForm"
+    );
+
+
+const statusBox =
+    document.getElementById(
+        "status"
+    );
+
+
+const submitBtn =
+    document.getElementById(
+        "submitBtn"
+    );
+
+
+// =========================
+// GO TO SUBMISSION
+// =========================
+
+function goToSubmission() {
+
+    /*
+       Change this URL only if your
+       submission page has another name.
+    */
+
+    window.location.href =
+        "/submission.html";
+
+}
+
+
+submissionLink.addEventListener(
+    "click",
+    function(event) {
+
+        event.preventDefault();
+
+        goToSubmission();
+
+    }
+);
+
+
+cancelLink.addEventListener(
+    "click",
+    function(event) {
+
+        event.preventDefault();
+
+        goToSubmission();
+
+    }
+);
+
+
+// =========================
+// SHOW STATUS
+// =========================
+
+function showStatus(
+    message,
+    type
+) {
+
+    statusBox.textContent =
+        message;
+
+    statusBox.className =
+        "status " + type;
+
+    statusBox.scrollIntoView({
+
+        behavior: "smooth",
+
+        block: "center"
+
+    });
+
+}
+
+
+// =========================
+// CHECK SUBMISSION ID
+// =========================
+
+if (!submissionId) {
+
+    showStatus(
+
+        "Submission ID is missing. Please open feedback from your submission page.",
+
+        "error"
+
+    );
+
+    submitBtn.disabled =
+        true;
+
+}
+
+
+// =========================
+// SUBMIT FEEDBACK
+// =========================
+
+form.addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+
+        if (!submissionId) {
+
+            showStatus(
+
+                "Submission ID is missing.",
+
+                "error"
+
+            );
+
+            return;
+
+        }
+
+
+        // =====================
+        // GET RATINGS
+        // =====================
+
+        const overall =
+            document.querySelector(
+                'input[name="overallExperience"]:checked'
+            );
+
+
+        const organisation =
+            document.querySelector(
+                'input[name="organisation"]:checked'
+            );
+
+
+        const activities =
+            document.querySelector(
+                'input[name="activities"]:checked'
+            );
+
+
+        // =====================
+        // RATING VALIDATION
+        // =====================
+
+        if (
+            !overall ||
+            !organisation ||
+            !activities
+        ) {
+
+            showStatus(
+
+                "Please select stars for all three questions.",
+
+                "error"
+
+            );
+
+            return;
+
+        }
+
+
+        // =====================
+        // TEXT
+        // =====================
+
+        const likedMost =
+            document
+                .getElementById(
+                    "likedMost"
+                )
+                .value
+                .trim();
+
+
+        const suggestions =
+            document
+                .getElementById(
+                    "suggestions"
+                )
+                .value
+                .trim();
+
+
+        // =====================
+        // TEXT VALIDATION
+        // =====================
+
+        if (
+            !likedMost ||
+            !suggestions
+        ) {
+
+            showStatus(
+
+                "Please complete both written feedback fields.",
+
+                "error"
+
+            );
+
+            return;
+
+        }
+
+
+        // =====================
+        // LOADING
+        // =====================
+
+        submitBtn.disabled =
+            true;
+
+
+        submitBtn.innerHTML =
+            '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+
+        try {
+
+
+            // =====================
+            // API REQUEST
+            // =====================
+
+            const response =
+                await fetch(
+
+                    "/api/feedback",
+
+                    {
+
+                        method:
+                            "POST",
+
+                        headers: {
+
+                            "Content-Type":
+                                "application/json"
+
+                        },
+
+                        body:
+                            JSON.stringify({
+
+                                submissionId:
+                                    submissionId,
+
+                                overallExperience:
+                                    Number(
+                                        overall.value
+                                    ),
+
+                                organisation:
+                                    Number(
+                                        organisation.value
+                                    ),
+
+                                activities:
+                                    Number(
+                                        activities.value
+                                    ),
+
+                                likedMost:
+                                    likedMost,
+
+                                suggestions:
+                                    suggestions
+
+                            })
+
+                    }
+
+                );
+
+
+            const data =
+                await response.json();
+
+
+            // =====================
+            // ERROR
+            // =====================
+
+            if (
+                !response.ok
+            ) {
+
+                throw new Error(
+
+                    data.message ||
+                    "Unable to submit feedback."
+
+                );
+
+            }
+
+
+            // =====================
+            // SUCCESS
+            // =====================
+
+            showStatus(
+
+                "Feedback submitted successfully. Thank you!",
+
+                "success"
+
+            );
+
+
+            form.reset();
+
+
+            localStorage.removeItem(
+                "submissionId"
+            );
+
+
+            // =====================
+            // RETURN TO SUBMISSION
+            // =====================
+
+            setTimeout(
+
+                function() {
+
+                    window.location.href =
+                        "/submission.html";
+
+                },
+
+                1800
+
+            );
+
+
+        }
+
+        catch (error) {
+
+
+            console.error(
+                "Feedback Error:",
+                error
+            );
+
+
+            showStatus(
+
+                error.message,
+
+                "error"
+
+            );
+
+
+            submitBtn.disabled =
+                false;
+
+
+            submitBtn.innerHTML =
+                '<i class="fas fa-paper-plane"></i> Submit Feedback';
+
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>
